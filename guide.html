@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deepfakes &amp; AI Voice Cloning — Cybersecurity Awareness Guide (CS-117)</title>
+  <style>
+    /* ==========================================================================
+       A4 Print-Ready One-Page Layout — CS-117: Applications of ICT (NUST SEECS)
+       ========================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    :root {
+      --navy: #1B365D;
+      --navy-mid: #2B4C7E;
+      --navy-soft: #F3F6FA;
+      --navy-border: #CFDCEB;
+      --red: #B42318;
+      --red-soft: #FDF3F2;
+      --red-border: #F2C6C2;
+      --ink: #1A222D;
+      --muted: #4A5568;
+      --rule: #CBD5E1;
+      --white: #FFFFFF;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Calibri, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: #E6EBF2;
+      font-size: 11pt;
+      line-height: 1.38;
+    }
+
+    /* Screen A4 Sheet Preview (exact 1:1 visual proportions for screenshots) */
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 14px auto;
+      padding: 12mm;
+      background: var(--white);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 4mm;
+    }
+
+    /* Header & Top Accent */
+    .top-bar {
+      display: flex;
+      height: 4px;
+      width: 100%;
+      margin-bottom: 1.8mm;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .top-bar-red {
+      width: 24%;
+      background: var(--red);
+    }
+
+    .top-bar-navy {
+      width: 76%;
+      background: var(--navy);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.5pt;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.6mm;
+    }
+
+    .title-block {
+      display: flex;
+      align-items: center;
+      gap: 3.2mm;
+      margin-bottom: 2.4mm;
+    }
+
+    .title-icon {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 7px;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20pt;
+      line-height: 1.1;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      margin: 0.8mm 0 0;
+      font-size: 11pt;
+      line-height: 1.22;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Plain-English Hook Box */
+    .hook-box {
+      background: var(--navy-soft);
+      border: 1px solid var(--navy-border);
+      border-left: 4px solid var(--navy);
+      border-radius: 4px;
+      padding: 2.5mm 3.6mm;
+    }
+
+    .hook-box p {
+      margin: 0;
+      font-size: 11pt;
+      line-height: 1.34;
+      color: var(--ink);
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--navy);
+      padding-bottom: 1.3mm;
+      margin-bottom: 2.4mm;
+    }
+
+    .section-head.alert {
+      border-bottom-color: var(--red);
+    }
+
+    .section-head-stack {
+      border-bottom: 1.5px solid var(--navy);
+      padding-bottom: 1.4mm;
+      margin-bottom: 2.4mm;
+    }
+
+    .section-head-stack.alert {
+      border-bottom-color: var(--red);
+    }
+
+    .section-head-left {
+      display: flex;
+      align-items: center;
+      gap: 2mm;
+    }
+
+    .section-head h2,
+    .section-head-stack h2 {
+      margin: 0;
+      font-size: 12pt;
+      line-height: 1.18;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .section-head.alert h2,
+    .section-head-stack.alert h2 {
+      color: var(--red);
+    }
+
+    .section-sub {
+      margin: 0.5mm 0 0 6.2mm;
+      font-size: 9pt;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .section-head-stack.alert .section-sub {
+      color: var(--red);
+    }
+
+    .section-tag {
+      font-size: 8.8pt;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Two-Column Grids */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.6mm;
+      align-items: stretch;
+    }
+
+    /* Red Flag Cards (Section 1) */
+    .flag-card {
+      border: 1px solid var(--navy-border);
+      border-top: 2.5px solid var(--red);
+      border-radius: 4px;
+      padding: 2.6mm 3.4mm 2.8mm;
+      background: var(--white);
+    }
+
+    .flag-card-title {
+      display: flex;
+      align-items: center;
+      gap: 2mm;
+      margin: 0 0 2mm;
+      font-size: 11pt;
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Clean Lists (11pt body text guaranteed) */
+    ul.clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 4.2mm;
+      margin-bottom: 1.8mm;
+      font-size: 11pt;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    ul.clean-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    ul.clean-list.red-dots li::before {
+      content: "";
+      position: absolute;
+      left: 0.6mm;
+      top: 0.45em;
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    /* Section 2 & 3 Panels */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--navy-border);
+      border-radius: 4px;
+      padding: 2.8mm 3.4mm 3mm;
+      background: var(--white);
+    }
+
+    .panel.emergency {
+      border-color: var(--red-border);
+      background: #FFFCFC;
+    }
+
+    ul.check-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul.check-list li {
+      position: relative;
+      padding-left: 6.2mm;
+      margin-bottom: 2.1mm;
+      font-size: 11pt;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    ul.check-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .check-mark {
+      position: absolute;
+      left: 0;
+      top: 0.12em;
+      width: 17px;
+      height: 17px;
+    }
+
+    /* Numbered Emergency Checklist (Section 3) */
+    ol.step-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step-counter;
+    }
+
+    ol.step-list li {
+      position: relative;
+      counter-increment: step-counter;
+      padding-left: 6.2mm;
+      margin-bottom: 2.1mm;
+      font-size: 11pt;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    ol.step-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    ol.step-list li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 0;
+      top: 0.1em;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--red);
+      color: var(--white);
+      font-size: 9.5pt;
+      font-weight: 700;
+      line-height: 17px;
+      text-align: center;
+    }
+
+    .placeholder-box {
+      display: block;
+      margin-top: 1.2mm;
+      font-size: 9.5pt;
+      line-height: 1.28;
+      font-style: italic;
+      color: var(--navy);
+      background: var(--navy-soft);
+      padding: 1.1mm 1.8mm;
+      border-radius: 3px;
+      border: 1px dashed var(--navy-mid);
+    }
+
+    /* Compact Footer */
+    .footer-wrap {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2.2mm;
+    }
+
+    .golden-rule {
+      display: flex;
+      align-items: center;
+      gap: 3mm;
+      background: var(--red-soft);
+      border: 1.5px solid var(--red);
+      border-radius: 4px;
+      padding: 2.4mm 3.6mm;
+    }
+
+    .rule-badge {
+      flex-shrink: 0;
+      background: var(--red);
+      color: var(--white);
+      font-size: 8.5pt;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 1.1mm 2.2mm;
+      border-radius: 3px;
+    }
+
+    .rule-text {
+      margin: 0;
+      font-size: 11.6pt;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .references {
+      border-top: 1px solid var(--rule);
+      padding-top: 1.6mm;
+      font-size: 8.2pt;
+      line-height: 1.3;
+      color: var(--muted);
+    }
+
+    .references strong {
+      color: var(--navy);
+    }
+
+    /* Inline SVG icon sizing */
+    .ico {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    /* Strict Single-Page Print Rules */
+    @media print {
+      html, body {
+        background: var(--white);
+        width: 100%;
+        height: auto;
+      }
+
+      .sheet {
+        width: 100%;
+        min-height: 0;
+        height: 270mm;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <!-- TOP BANNER & PLAIN-ENGLISH HOOK -->
+    <header>
+      <div class="top-bar" aria-hidden="true">
+        <div class="top-bar-red"></div>
+        <div class="top-bar-navy"></div>
+      </div>
+
+      <div class="meta-row">
+        <span>NUST SEECS &middot; CS-117: Applications of ICT</span>
+        <span>Cybersecurity Awareness Guide</span>
+      </div>
+
+      <div class="title-block">
+        <div class="title-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12v1"/>
+            <path d="M12 9v6"/>
+            <path d="M15 11v2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Deepfakes &amp; AI Voice Cloning</h1>
+          <p class="subtitle">How fake calls and videos work, and how to stop them</p>
+        </div>
+      </div>
+
+      <div class="hook-box">
+        <p>
+          Scammers grab a few seconds of someone's voice or face from public social media videos or forwarded voice notes. An AI tool copies how that person talks or looks. Then they send fake calls or clips over WhatsApp, regular phone lines, or social apps to trick people into sending money or OTP codes.
+        </p>
+      </div>
+    </header>
+
+    <!-- SECTION 1: HOW TO SPOT IT -->
+    <section aria-labelledby="sec1-heading">
+      <div class="section-head">
+        <div class="section-head-left">
+          <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <h2 id="sec1-heading">1. How to Spot It</h2>
+        </div>
+        <span class="section-tag">Common Red Flags</span>
+      </div>
+
+      <div class="two-col">
+        <!-- Voice Column -->
+        <div class="flag-card">
+          <h3 class="flag-card-title">
+            <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1B365D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+            Voice Calls &amp; Voice Notes
+          </h3>
+          <ul class="clean-list red-dots">
+            <li>An urgent WhatsApp voice note asking for a quick Easypaisa, JazzCash, or bank transfer.</li>
+            <li>A panicked call from an unknown number sounding like your child or relative in an accident, begging for secrecy.</li>
+            <li>Odd breathing pauses, a tinny echo, or a flat tone that does not fit the "emergency."</li>
+            <li>Short replies that dodge simple personal questions only the real person knows.</li>
+          </ul>
+        </div>
+
+        <!-- Video Column -->
+        <div class="flag-card">
+          <h3 class="flag-card-title">
+            <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1B365D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="23 7 16 12 23 17 23 7"/>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+            Videos &amp; Video Calls
+          </h3>
+          <ul class="clean-list red-dots">
+            <li>Blurry edges around the jaw, teeth, or glasses when the head moves.</li>
+            <li>Awkward blinking or lips moving slightly out of sync with the spoken words.</li>
+            <li>A caller blaming a "weak signal" while refusing to turn their head sideways or wave a hand past their face.</li>
+            <li>A clip of a friend, teacher, or public figure pushing a fast-cash deal or prize link.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTIONS 2 & 3 SIDE-BY-SIDE -->
+    <div class="two-col">
+      <!-- SECTION 2: HOW TO AVOID IT -->
+      <section class="panel" aria-labelledby="sec2-heading">
+        <div class="section-head-stack">
+          <div class="section-head-left">
+            <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1B365D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <h2 id="sec2-heading">2. How to Avoid It</h2>
+          </div>
+          <p class="section-sub">Simple habits, no extra apps needed</p>
+        </div>
+
+        <ul class="check-list">
+          <li>
+            <svg class="check-mark" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="8.5" fill="#1B365D"/>
+              <path d="M5.4 9.2L7.8 11.5L12.7 6.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Agree on a private family safe word in person. Never type it in chats, and ask for it if a call feels wrong.
+          </li>
+          <li>
+            <svg class="check-mark" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="8.5" fill="#1B365D"/>
+              <path d="M5.4 9.2L7.8 11.5L12.7 6.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Hang up and call back on the saved contact number. A regular call or SMS works on slow internet.
+          </li>
+          <li>
+            <svg class="check-mark" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="8.5" fill="#1B365D"/>
+              <path d="M5.4 9.2L7.8 11.5L12.7 6.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Set Instagram, TikTok, and Facebook to private so strangers cannot grab your voice or face.
+          </li>
+          <li>
+            <svg class="check-mark" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="8.5" fill="#1B365D"/>
+              <path d="M5.4 9.2L7.8 11.5L12.7 6.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Turn on two-step verification: add a 6-digit WhatsApp PIN and login codes (2FA) for email and banking.
+          </li>
+          <li>
+            <svg class="check-mark" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="8.5" fill="#1B365D"/>
+              <path d="M5.4 9.2L7.8 11.5L12.7 6.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Slow down whenever someone demands secrecy or urgent cash. Real emergencies allow 30 seconds to verify.
+          </li>
+        </ul>
+      </section>
+
+      <!-- SECTION 3: WHAT TO DO IF IT HAPPENS -->
+      <section class="panel emergency" aria-labelledby="sec3-heading">
+        <div class="section-head-stack alert">
+          <div class="section-head-left">
+            <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <h2 id="sec3-heading">3. What to Do If It Happens</h2>
+          </div>
+          <p class="section-sub">Calm 5-step action plan</p>
+        </div>
+
+        <ol class="step-list">
+          <li>Stop. Send zero money, OTPs, CNIC details, or bank PINs.</li>
+          <li>Verify on a second channel: call their saved number or ask in your family group.</li>
+          <li>Save proof right away: screenshots, call logs, phone numbers, forwarded voice notes, and links.</li>
+          <li>If you sent money or shared a code, call your bank or wallet helpline at once to freeze transfers and change passwords.</li>
+          <li>
+            Warn your contacts and report the scam to the official cybercrime authority:
+            <span class="placeholder-box">[Insert verified official cybercrime helpline/portal URL, e.g., NCCIA/FIA Cyber Crime Wing]</span>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- COMPACT FOOTER: GOLDEN RULE + REFERENCES -->
+    <footer class="footer-wrap">
+      <div class="golden-rule" role="note" aria-label="Rule to remember">
+        <span class="rule-badge">Remember</span>
+        <p class="rule-text">Urgent money + familiar voice = hang up and call back.</p>
+      </div>
+
+      <div class="references">
+        <strong>References:</strong>
+        [Source 1: Official cybersecurity guide, APA/IEEE] &middot;
+        [Source 2: Cybercrime advisory, APA/IEEE] &middot;
+        [Source 3: Fraud guide, APA/IEEE]
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

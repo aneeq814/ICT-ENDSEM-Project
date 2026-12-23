@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deepfake Test: Real or AI Quiz — NUST SEECS CS-117</title>
+  <meta name="description" content="Interactive 3-round Real or AI quiz covering photographs, videos, and cloned phone voices for NUST SEECS CS-117: Applications of ICT." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS (Editorial Light Landing + Obsidian Dark Quiz Workspace)
+       ========================================================================== */
+    :root {
+      --sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Light landing tokens */
+      --paper: #ffffff;
+      --ink: #020c17;
+      --n700: #4c6887;
+      --n500: #6684a7;
+      --n300: #9fb1c6;
+      --n100: #eef1f5;
+      --card-bg: #f6f6f5;
+      --btn-border: #d7dde7;
+      --emerald-hover: #0d744d;
+      --mint-dot: #1d9363;
+
+      /* Dark quiz modal tokens */
+      --night: hsl(233 41% 13%);
+      --night2: hsl(233 53% 5%);
+      --surface: #0a1623;
+      --stage: #07111d;
+      --line: hsl(231 14% 81% / 0.24);
+      --line2: hsl(231 14% 81% / 0.44);
+      --muted-dark: #93a7be;
+      --mint: hsl(150 54% 56%);
+      --mint-soft: hsl(150 54% 56% / 0.14);
+      --red: hsl(5 76% 70%);
+      --red-soft: hsl(5 76% 70% / 0.14);
+      --amber: hsl(43 81% 67%);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    a { color: inherit; }
+
+    /* ==========================================================================
+       LIGHT EDITORIAL SHELL (1088px framed hairlines)
+       ========================================================================== */
+    .shell {
+      max-width: 1088px;
+      margin: 0 auto;
+      border-left: 1px solid var(--n100);
+      border-right: 1px solid var(--n100);
+      background: var(--paper);
+    }
+
+    .hairline {
+      border-top: 1px solid var(--n100);
+    }
+
+    /* Top Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--n100);
+    }
+
+    .header-inner {
+      max-width: 1088px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-left: 1px solid var(--n100);
+      border-right: 1px solid var(--n100);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--n500);
+      padding: 3px 7px;
+      border: 1px solid var(--n100);
+      border-radius: 5px;
+      background: #fafbfc;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--n700);
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover { color: var(--ink); }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--ink);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.16s;
+    }
+
+    .header-cta:hover { background: var(--emerald-hover); }
+
+    /* ==========================================================================
+       HERO SECTION (2-Column Editorial + Sample Question Preview Card)
+       ========================================================================== */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+      gap: 56px;
+      padding: 76px 48px;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--mint-dot);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(36px, 3vw + 14px, 52px);
+      font-weight: 400;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      color: var(--ink);
+    }
+
+    .hero-lede {
+      margin: 0 0 14px;
+      font-size: 19px;
+      line-height: 1.48;
+      color: var(--n700);
+      max-width: 36ch;
+    }
+
+    .hero-trust {
+      margin: 0 0 28px;
+      font-size: 14px;
+      color: var(--n500);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--ink);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.16s, transform 0.12s;
+    }
+
+    .btn-primary-light:hover { background: var(--emerald-hover); }
+    .btn-primary-light:active { transform: translateY(1px); }
+
+    .btn-secondary-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--btn-border);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-secondary-light:hover {
+      border-color: var(--ink);
+      background: #fafbfc;
+    }
+
+    /* Right Hero: Textured Sample Question Card */
+    .sample-card {
+      background-color: var(--card-bg);
+      background-image: radial-gradient(rgba(2, 12, 23, 0.04) 1px, transparent 0);
+      background-size: 14px 14px;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: inset 0 0 0 1px rgba(2, 12, 23, 0.06);
+    }
+
+    .sample-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: var(--n700);
+    }
+
+    .sample-eyebrow-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mint-dot);
+      display: inline-block;
+    }
+
+    .sample-media {
+      width: 100%;
+      height: 242px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #0d1b2a;
+      position: relative;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .sample-media canvas,
+    .sample-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+
+    .sample-prompt {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .sample-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sample-btn {
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--btn-border);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .sample-btn:hover {
+      border-color: var(--ink);
+      background: #fcfcfd;
+    }
+
+    /* ==========================================================================
+       BELOW-THE-FOLD EDITORIAL ARTICLE + STICKY TOC
+       ========================================================================== */
+    .article-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 216px;
+      gap: 64px;
+      padding: 56px 48px 72px;
+      align-items: start;
+    }
+
+    .article section {
+      padding-bottom: 40px;
+      margin-bottom: 40px;
+      border-bottom: 1px solid var(--n100);
+    }
+
+    .article section:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .article h2 {
+      margin: 0 0 14px;
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .article h3 {
+      margin: 22px 0 8px;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .article p {
+      margin: 0 0 14px;
+      font-size: 15.5px;
+      color: var(--n700);
+    }
+
+    .article ul {
+      margin: 0 0 16px;
+      padding-left: 20px;
+      color: var(--n700);
+      font-size: 15px;
+    }
+
+    .article li { margin-bottom: 8px; }
+
+    /* Dashed Yellow "Good to Know" Callout (matching reference) */
+    .good-to-know {
+      background: rgba(255, 253, 238, 0.72);
+      border: 1px dashed var(--n300);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+
+    .good-to-know-label {
+      color: #8a5a00;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .good-to-know p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    /* 3-Column Structural Metrics Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .stat-card {
+      border: 1px solid var(--n100);
+      border-radius: 10px;
+      padding: 18px 16px;
+      background: #fafbfc;
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.1;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-desc {
+      font-size: 13.5px;
+      color: var(--n700);
+      line-height: 1.4;
+    }
+
+    /* Dark Navy Mid-Page CTA Banner */
+    .dark-banner {
+      background: var(--night);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 28px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin: 26px 0;
+    }
+
+    .dark-banner h3 {
+      margin: 6px 0 6px;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .dark-banner p {
+      margin: 0;
+      color: var(--muted-dark);
+      font-size: 14.5px;
+      max-width: 44ch;
+    }
+
+    .btn-mint {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--mint);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.15s;
+    }
+
+    .btn-mint:hover { filter: brightness(1.06); }
+
+    /* Expandable FAQ Accordion (<details>) */
+    .faq-list details {
+      border-top: 1px solid var(--n100);
+      padding: 16px 0;
+    }
+
+    .faq-list details:last-child {
+      border-bottom: 1px solid var(--n100);
+    }
+
+    .faq-list summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .faq-list summary::-webkit-details-marker { display: none; }
+
+    .faq-list summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 16px;
+      color: var(--n500);
+      flex-shrink: 0;
+    }
+
+    .faq-list details[open] summary::after { content: "−"; }
+
+    .faq-list details p {
+      margin: 10px 0 0;
+      font-size: 14.5px;
+      color: var(--n700);
+    }
+
+    /* Sticky Right TOC */
+    .toc {
+      position: sticky;
+      top: 88px;
+    }
+
+    .toc-title {
+      color: var(--n500);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .toc nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-left: 1px solid var(--n100);
+      padding-left: 14px;
+    }
+
+    .toc a {
+      text-decoration: none;
+      font-size: 13.5px;
+      color: var(--n700);
+      transition: color 0.15s;
+    }
+
+    .toc a:hover { color: var(--ink); }
+
+    .site-footer {
+      border-top: 1px solid var(--n100);
+      padding: 24px 48px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--n500);
+    }
+
+    /* ==========================================================================
+       DARK QUIZ MODAL OVERLAY (.ov + .dlg) — EXACT DIOPTER PATTERN
+       ========================================================================== */
+    .ov {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 8, 18, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .ov.open {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .dlg {
+      width: 100%;
+      min-height: 100%;
+      background: var(--night2);
+      color: #ffffff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Persistent Modal Top Bar (clean non-overlapping layout at all widths!) */
+    .modal-topbar {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 32px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .top-progress-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .top-progress-wrap.hidden { visibility: hidden; }
+
+    /* 18-Segment Progress Bar Grouped 6 + 6 + 6 */
+    .segs {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 520px;
+    }
+
+    .seg {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 0;
+      padding: 0;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .seg.rs { margin-left: 10px; }
+    .seg.cur { background: #ffffff; }
+    .seg.ok { background: var(--mint); }
+    .seg.no { background: var(--red); }
+    .seg.clickable { cursor: pointer; }
+    .seg.clickable:hover { transform: scaleY(1.6); }
+
+    .counter {
+      color: var(--muted-dark);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .exit-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line2);
+      background: rgba(2, 12, 23, 0.72);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .exit-btn:hover {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Stage Container */
+    .stage-body {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 32px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .step-view { display: none; }
+    .step-view.active { display: block; }
+
+    /* ---- STEP A: PRE-QUIZ PREDICTION (#stPred) ---- */
+    .pred-wrap {
+      max-width: 580px;
+      margin: 18px auto 0;
+    }
+
+    .eyebrow-mint {
+      color: var(--mint);
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .pred-wrap h2,
+    .intro-wrap h2 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.16;
+      color: #ffffff;
+    }
+
+    .dark-sub {
+      margin: 0 0 26px;
+      font-size: 15.5px;
+      color: var(--muted-dark);
+      line-height: 1.5;
+    }
+
+    .popts {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .popt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 15px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .popt:hover {
+      border-color: var(--mint);
+      background: rgba(99, 214, 159, 0.07);
+    }
+
+    .popt-range {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--mint);
+      min-width: 56px;
+      letter-spacing: 0.04em;
+    }
+
+    .skip-link {
+      background: none;
+      border: 0;
+      padding: 6px 0;
+      color: var(--muted-dark);
+      font-family: var(--sans);
+      font-size: 14px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+    }
+
+    .skip-link:hover { color: #ffffff; }
+
+    /* ---- STEP B: ROUND INTRO (#stIntro) ---- */
+    .intro-wrap {
+      max-width: 600px;
+      margin: 26px auto 0;
+    }
+
+    .round-big-num {
+      font-family: var(--mono);
+      font-size: 46px;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--mint);
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .btn-white {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 24px;
+      border-radius: 4px;
+      border: 0;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn-white:hover { opacity: 0.92; }
+    .btn-white:active { transform: translateY(1px); }
+
+    .btn-out {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 6px;
+      border: 1px solid var(--line2);
+      background: transparent;
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-out:hover {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* ---- STEP C: QUESTION & REVIEW WORKSPACE (#stQ) ---- */
+    .qgrid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      column-gap: 36px;
+      row-gap: 20px;
+      align-items: start;
+      padding-top: 8px;
+    }
+
+    .mbox {
+      position: sticky;
+      top: 16px;
+      background: var(--stage);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mbox.is-audio {
+      min-height: 250px;
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      background: var(--surface);
+    }
+
+    .media-inner {
+      width: 100%;
+      height: 440px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--stage);
+    }
+
+    .media-inner img,
+    .media-inner video,
+    .media-inner canvas {
+      max-width: 100%;
+      max-height: 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Fullscreen Zoom Button (.fsb) */
+    .fsb {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 6;
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--line2);
+      background: rgba(6, 12, 22, 0.72);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .fsb:hover {
+      border-color: #ffffff;
+      background: rgba(6, 12, 22, 0.92);
+    }
+
+    /* Video Minimal Overlay Bar (.vbar) */
+    .vbar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(6, 12, 22, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .vbtn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 0;
+      background: #ffffff;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .vtrack {
+      flex: 1;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .vtrack i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--mint);
+      border-radius: 99px;
+    }
+
+    .vmuted-tag {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      flex-shrink: 0;
+    }
+
+    /* Voice Waveform Audio Player (.aud) */
+    .aud-player {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .abtn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 0;
+      background: #ffffff;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      transition: transform 0.12s;
+    }
+
+    .abtn:hover { transform: scale(1.04); }
+
+    .abtn.playing::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid var(--mint);
+      opacity: 0.65;
+      animation: apulse 1.3s ease-out infinite;
+    }
+
+    @keyframes apulse {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    .awave-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .awave-canvas {
+      width: 100%;
+      height: 76px;
+      display: block;
+      cursor: pointer;
+    }
+
+    .atime {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      color: var(--muted-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .aud-script {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed var(--line);
+      font-size: 13.5px;
+      color: #d6e2ef;
+      line-height: 1.45;
+    }
+
+    .aud-script-label {
+      display: block;
+      color: var(--mint);
+      margin-bottom: 4px;
+    }
+
+    /* Right Question Panel */
+    .qpanel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .qcaption {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      color: var(--muted-dark);
+    }
+
+    .qprompt {
+      margin: 0 0 18px;
+      font-size: clamp(22px, 2.2vw, 28px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      color: #ffffff;
+    }
+
+    /* Binary Real / AI Buttons (.opts) */
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .opt-btn {
+      height: 50px;
+      border-radius: 6px;
+      border: 1px solid var(--line2);
+      background: rgba(255, 255, 255, 0.02);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 15.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, opacity 0.2s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-btn.ok {
+      border-color: var(--mint);
+      background: var(--mint-soft);
+      color: #ffffff;
+    }
+
+    .opt-btn.no {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #ffffff;
+    }
+
+    .opt-btn.truth {
+      border: 1.5px dashed var(--mint);
+      background: rgba(99, 214, 159, 0.05);
+      color: #ffffff;
+    }
+
+    .opt-btn.dim {
+      opacity: 0.36;
+    }
+
+    /* Immediate Dashed-Border Feedback Reveal (.rev) */
+    .rev {
+      display: none;
+      border: 1px dashed var(--line2);
+      border-radius: 8px;
+      padding: 18px 20px;
+      background: rgba(255, 255, 255, 0.025);
+      margin-bottom: 16px;
+      animation: fadeUp 0.18s ease-out;
+    }
+
+    .rev.show { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .rev-verdict {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .rev-verdict.g { color: var(--mint); }
+    .rev-verdict.b { color: var(--red); }
+
+    .rev-explain {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #dce6f2;
+    }
+
+    .rev-check {
+      margin-top: 14px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+    }
+
+    .rev-check-label {
+      display: block;
+      color: var(--mint);
+      margin-bottom: 5px;
+    }
+
+    .rev-check p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.48;
+      color: #ffffff;
+    }
+
+    .q-nav-row {
+      display: none;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .q-nav-row.show { display: flex; }
+    .q-nav-row .btn-white { flex: 1; }
+
+    /* ---- STEP D: FINAL RESULTS SCREEN (#stRes) ---- */
+    .res-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .rtop {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .rtop h2 {
+      margin: 0;
+      font-size: clamp(28px, 3.2vw, 36px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    /* 3-Column Comparison Card (.gap) */
+    .gap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .gap-cell {
+      padding: 20px 24px;
+      border-right: 1px dashed var(--line);
+    }
+
+    .gap-cell:last-child { border-right: 0; }
+
+    .gap-val {
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .gap-val.mint { color: var(--mint); }
+    .gap-label { color: var(--muted-dark); }
+
+    /* Green-Tinted Challenge / Share Card (.teamshare) */
+    .teamshare {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+      padding: 22px 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(99, 214, 159, 0.36);
+      background: linear-gradient(135deg, rgba(99, 214, 159, 0.12), rgba(255, 255, 255, 0.02));
+      margin-bottom: 24px;
+    }
+
+    .teamshare h3 {
+      margin: 6px 0 6px;
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .teamshare p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted-dark);
+    }
+
+    .share-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .share-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* 2-Column Results Body (.rgrid) */
+    .rgrid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+
+    .rpanel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    /* Breakdown by Media Type (.rbars) */
+    .rbars {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .rbar-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 48px;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .rbar-track {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .rbar-fill {
+      height: 100%;
+      background: var(--mint);
+      border-radius: 99px;
+      transition: width 0.45s ease;
+    }
+
+    .rbar-score {
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Per-Question Review Accordion (<details class="rvw">) */
+    details.rvw {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+
+    details.rvw summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    details.rvw summary::-webkit-details-marker { display: none; }
+    details.rvw summary::after { content: "▾"; color: var(--muted-dark); }
+    details.rvw:not([open]) summary::after { content: "▸"; }
+
+    .rvw-sub {
+      margin: 4px 0 12px;
+      font-size: 13px;
+      color: var(--muted-dark);
+    }
+
+    .rvl {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      max-height: 290px;
+      overflow-y: auto;
+      border-top: 1px solid var(--line);
+    }
+
+    .rvl li button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 22px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 6px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e6eef7;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+
+    .rvl li button:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .rv-mark.ok { color: var(--mint); font-weight: 700; }
+    .rv-mark.no { color: var(--red); font-weight: 700; }
+
+    .rv-cap {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rv-ans {
+      color: var(--muted-dark);
+      font-size: 10px;
+    }
+
+    /* Right Results Card: Dynamic Gap Diagnosis + Safety Plan */
+    .gap-diagnosis {
+      margin: 10px 0 18px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: #dce6f2;
+    }
+
+    .rule-callout-dark {
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(235, 111, 101, 0.45);
+      background: rgba(235, 111, 101, 0.1);
+      margin-bottom: 18px;
+    }
+
+    .rule-callout-dark strong {
+      display: block;
+      font-size: 15px;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .mini-steps {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--muted-dark);
+      line-height: 1.5;
+    }
+
+    .mini-steps li { margin-bottom: 6px; }
+
+    /* Bottom 2 Action Cards (.cards) */
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .action-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+      text-decoration: none;
+      color: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--sans);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .action-card:hover {
+      border-color: var(--mint);
+      background: rgba(99, 214, 159, 0.05);
+    }
+
+    .action-card h4 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .action-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted-dark);
+    }
+
+    /* Fullscreen Lightbox Fallback */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(2, 6, 14, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-content {
+      max-width: 92vw;
+      max-height: 88vh;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--stage);
+      border: 1px solid var(--line2);
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line2);
+      background: rgba(6, 12, 22, 0.85);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 300;
+      background: var(--mint);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS (Exact 960 / 700 / 600 Rules)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        padding: 56px 28px 48px;
+      }
+      .article-wrap {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding: 40px 28px 56px;
+      }
+      .toc { display: none; }
+      .dark-banner { flex-direction: column; align-items: flex-start; }
+
+      /* Centered dark modal dialog on tablet */
+      .ov { padding: 24px 16px; }
+      .dlg {
+        max-width: 700px;
+        min-height: auto;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+      }
+      .modal-topbar { padding: 18px 22px 10px; }
+      .stage-body { padding: 12px 22px 32px; }
+      .qgrid { grid-template-columns: 1fr; }
+      .mbox { position: static; min-height: 280px; }
+      .media-inner { height: 320px; }
+      .gap { grid-template-columns: 1fr; }
+      .gap-cell {
+        border-right: 0;
+        border-bottom: 1px dashed var(--line);
+        padding: 16px 20px;
+      }
+      .gap-cell:last-child { border-bottom: 0; }
+      .rgrid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .stats-strip { grid-template-columns: 1fr; }
+      .teamshare { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .header-inner { padding: 0 18px; }
+      .brand-tag { display: none; }
+      .hero { padding: 40px 20px 36px; }
+      .sample-media { height: 190px; }
+      .article-wrap { padding: 32px 20px 48px; }
+      .site-footer { padding: 20px; }
+
+      .ov { padding: 0; }
+      .dlg {
+        max-width: 100%;
+        min-height: 100%;
+        border-radius: 0;
+        border: 0;
+      }
+      .modal-topbar { padding: 14px 16px 8px; gap: 10px; }
+      .stage-body { padding: 8px 16px 28px; }
+      .exit-label { display: none; }
+      .exit-btn { width: 36px; height: 36px; padding: 0; justify-content: center; }
+      .media-inner { height: 248px; }
+      .seg.rs { margin-left: 6px; }
+      .share-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY HEADER
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12v1"/><path d="M12 9v6"/><path d="M15 11v2"/>
+          </svg>
+        </span>
+        <span>Deepfake Lab</span>
+        <span class="brand-tag">NUST SEECS · CS-117</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#how-it-works">How it works</a>
+        <a href="#spot-deepfakes">Spot red flags</a>
+        <a href="#prevent-fraud">Prevention</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <button class="header-cta" type="button" data-open-quiz>
+        Start the test <span aria-hidden="true">&rsaquo;</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN EDITORIAL SHELL
+       ======================================================================== -->
+  <div class="shell">
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <span class="mono hero-eyebrow">
+          <span class="dot-green"></span>
+          Applications of ICT · Cybersecurity Awareness
+        </span>
+        <h1>Deepfake Test: Real or AI Quiz</h1>
+        <p class="hero-lede">
+          Learn how to spot a deepfake by testing how you respond to AI-generated photographs, talking videos, and cloned phone voices.
+        </p>
+        <p class="hero-trust">
+          A 3-round, <span class="js-total-count">16</span>-item real-or-AI quiz that compares your gut instinct with your actual score.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary-light" type="button" data-open-quiz>
+            Start the test <span aria-hidden="true">&rarr;</span>
+          </button>
+          <a class="btn-secondary-light" href="guide.html">
+            View 1-page printable guide
+          </a>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SAMPLE QUESTION PREVIEW CARD -->
+      <aside class="sample-card" aria-label="Sample question preview">
+        <div class="sample-eyebrow">
+          <span class="mono sample-eyebrow-left">
+            <span class="dot-green"></span>
+            ROUND 1 &middot; PHOTOGRAPH
+          </span>
+          <span class="mono" style="color: var(--n500);">SAMPLE</span>
+        </div>
+
+        <div class="sample-media" data-open-quiz title="Click to start the quiz">
+          <canvas id="heroSampleCanvas" width="640" height="360" aria-label="Sample portrait preview"></canvas>
+        </div>
+
+        <p class="sample-prompt">Real photograph, or AI-made?</p>
+        <div class="sample-btns">
+          <button class="sample-btn" type="button" data-open-quiz>Real</button>
+          <button class="sample-btn" type="button" data-open-quiz>AI</button>
+        </div>
+      </aside>
+    </section>
+
+    <div class="hairline"></div>
+
+    <!-- BELOW-THE-FOLD ARTICLE + STICKY TOC -->
+    <div class="article-wrap">
+      <article class="article">
+        <section id="how-it-works">
+          <h2>How this test works</h2>
+          <p>
+            Before Question 1 begins, you predict how many of the <span class="js-total-count">16</span> items you think you will get right. At the end, we put your prediction side by side with your actual score and the random-guessing baseline.
+          </p>
+          <div class="stats-strip">
+            <div class="stat-card">
+              <div class="stat-num">3 Rounds</div>
+              <div class="stat-desc">Photographs, muted video clips, and phone-style voice recordings.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="statTotalItems">18 Items</div>
+              <div class="stat-desc">Half real, half AI-generated, with immediate explanation after every answer.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">50%</div>
+              <div class="stat-desc">Random coin-flip baseline—showing why eyes and ears alone are not enough.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="spot-deepfakes">
+          <h2>How do you spot a deepfake or cloned voice?</h2>
+          <p>
+            Scammers only need a few seconds of someone's voice or face from public social media clips or forwarded WhatsApp voice notes. They feed that clip into an AI tool and send fake calls or videos to push victims into fast transfers or sharing OTPs.
+          </p>
+
+          <h3>Voice calls &amp; WhatsApp voice notes</h3>
+          <ul>
+            <li>An urgent voice note asking for quick cash via Easypaisa, JazzCash, or bank transfer.</li>
+            <li>A panicked unknown-number call sounding like a child or relative in an accident, begging for secrecy.</li>
+            <li>Odd breathing pauses, a tinny echo, or a flat tone that does not match the claimed emergency.</li>
+          </ul>
+
+          <h3>Videos &amp; video calls</h3>
+          <ul>
+            <li>Blurry edges around the jaw, chin, teeth, or glasses frames when the head shifts.</li>
+            <li>Awkward blinking or lip movement sitting slightly off from spoken syllables.</li>
+            <li>A caller blaming a "weak signal" while refusing to turn sideways or wave a hand past their face.</li>
+          </ul>
+
+          <div class="good-to-know">
+            <span class="mono good-to-know-label">Good to Know</span>
+            <p>
+              <strong>Urgent money + familiar voice = hang up and call back.</strong>
+              Even sharp listeners get fooled by modern voice cloning—especially over compressed mobile networks. Verification beats guessing every time.
+            </p>
+          </div>
+        </section>
+
+        <section id="prevent-fraud">
+          <h2>How to protect yourself and your family</h2>
+          <p>
+            You do not need paid detection software or fast internet to stop these scams. Five everyday habits work on basic phone calls, SMS, and standard app settings:
+          </p>
+          <ul>
+            <li>Agree on a private family safe word in person—never type it in chats, and ask for it if a call feels off.</li>
+            <li>Hang up and dial the person back on the number already saved in your contacts.</li>
+            <li>Set Instagram, TikTok, and Facebook profiles to private to limit public voice and face samples.</li>
+            <li>Turn on two-step verification (WhatsApp 6-digit PIN and login codes for email and banking).</li>
+            <li>Slow down whenever someone demands secrecy or fast cash—real emergencies still allow 30 seconds to check.</li>
+          </ul>
+
+          <div class="dark-banner">
+            <div>
+              <span class="mono" style="color: var(--mint);">— TEST YOUR JUDGMENT</span>
+              <h3>Why is a convincing deepfake hard to spot?</h3>
+              <p>Try all three rounds yourself and see whether photos, videos, or phone voices trick you most.</p>
+            </div>
+            <button class="btn-mint" type="button" data-open-quiz>
+              Start the test &rarr;
+            </button>
+          </div>
+        </section>
+
+        <section id="faq">
+          <h2>Frequently asked questions</h2>
+          <div class="faq-list">
+            <details open>
+              <summary>Does this quiz work on phones and slow mobile internet?</summary>
+              <p>Yes. There is no account signup, no heavy tracking script, and all screens resize cleanly for phones so anyone scanning the QR code on our printed guide can finish in two to three minutes.</p>
+            </details>
+            <details>
+              <summary>Why are all videos muted in Round 2?</summary>
+              <p>Removing audio forces you to look strictly at facial movement, jawline edges, lighting, and lip timing—just like a noisy call or a muted clip auto-playing in a social feed.</p>
+            </details>
+            <details>
+              <summary>Can our project team add our own real and AI voice/video clips?</summary>
+              <p>Yes. Open <code>quiz-data.js</code> and drop your consented <code>.jpg</code>, <code>.mp4</code>, and <code>.mp3</code> files into the <code>media/</code> folder. Every round supports instant plug-and-play swapping.</p>
+            </details>
+            <details>
+              <summary>What should I do if a scammer already called my family?</summary>
+              <p>Stop immediately—send zero money, OTPs, CNIC details, or bank PINs. Verify via a saved phone number, save screenshots and call logs, contact your bank/wallet helpline if anything was shared, and report it to your official national cybercrime authority.</p>
+            </details>
+            <details>
+              <summary>Why do you ask me to predict my score before starting?</summary>
+              <p>Most people overestimate how reliably they can spot synthetic media. Comparing your gut prediction against your real score makes that overconfidence gap impossible to ignore.</p>
+            </details>
+          </div>
+        </section>
+      </article>
+
+      <!-- STICKY TABLE OF CONTENTS -->
+      <aside class="toc" aria-label="On this page">
+        <span class="mono toc-title">On this page</span>
+        <nav>
+          <a href="#how-it-works">How this test works</a>
+          <a href="#spot-deepfakes">Spot red flags</a>
+          <a href="#prevent-fraud">Protect your family</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <span>NUST SEECS &middot; CS-117: Applications of ICT (Option 4)</span>
+      <span>Built for offline &amp; QR-code awareness testing &middot; No data collected</span>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       DARK-MODE FULLSCREEN / MODAL QUIZ OVERLAY
+       ======================================================================== -->
+  <div class="ov" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="modalDialogTitle">
+    <div class="dlg">
+      <!-- Persistent Top Progress Bar + Exit Pill -->
+      <div class="modal-topbar">
+        <div class="top-progress-wrap hidden" id="topProgressWrap">
+          <div class="segs" id="progressSegs" aria-label="Quiz progress"></div>
+          <span class="mono counter" id="progressCounter">1 OF 18</span>
+        </div>
+
+        <button class="exit-btn" type="button" id="exitQuizBtn" aria-label="Exit test">
+          <span aria-hidden="true">&times;</span>
+          <span class="exit-label">Exit test</span>
+        </button>
+      </div>
+
+      <div class="stage-body">
+        <!-- STEP A: PRE-QUIZ PREDICTION (#stPred) -->
+        <section class="step-view" id="stPred" aria-labelledby="modalDialogTitle">
+          <div class="pred-wrap">
+            <span class="mono eyebrow-mint">— BEFORE YOU START</span>
+            <h2 id="modalDialogTitle">How many of the <span id="predTotalText">18</span> will you get right?</h2>
+            <p class="dark-sub">Go with your gut. We will compare it with your real score at the end.</p>
+            <div class="popts" id="predOptions"></div>
+            <button class="skip-link" type="button" id="skipPredBtn">Skip and start</button>
+          </div>
+        </section>
+
+        <!-- STEP B: ROUND INTRO (#stIntro) -->
+        <section class="step-view" id="stIntro" aria-labelledby="introRoundTitle">
+          <div class="intro-wrap">
+            <span class="mono eyebrow-mint" id="introEyebrow">— ROUND 1 OF 3</span>
+            <div class="round-big-num" id="introBigNum">01</div>
+            <h2 id="introRoundTitle">Photographs</h2>
+            <p class="dark-sub" id="introRoundDesc"></p>
+            <button class="btn-white" type="button" id="startRoundBtn">Start round 1 &rarr;</button>
+          </div>
+        </section>
+
+        <!-- STEP C: QUESTION & INTERACTIVE REVIEW SCREEN (#stQ) -->
+        <section class="step-view" id="stQ" aria-labelledby="qPrompt">
+          <div class="qgrid">
+            <!-- Left Sticky Media Box -->
+            <div class="mbox" id="mbox"></div>
+
+            <!-- Right Controls & Feedback Column -->
+            <div class="qpanel">
+              <span class="mono eyebrow-mint" id="qEyebrow">— PHOTOGRAPH &middot; ROUND 1 OF 3</span>
+              <p class="qcaption" id="qCaption"></p>
+              <h2 class="qprompt" id="qPrompt">Real photograph, or AI-made?</h2>
+
+              <div class="opts" id="answerOpts">
+                <button class="opt-btn" type="button" data-side="real" id="btnReal">Real</button>
+                <button class="opt-btn" type="button" data-side="ai" id="btnAi">AI</button>
+              </div>
+
+              <!-- Immediate Dashed Feedback Box -->
+              <div class="rev" id="rbox" aria-live="polite">
+                <p class="rev-verdict" id="revVerdict"></p>
+                <p class="rev-explain" id="revExplain"></p>
+                <div class="rev-check">
+                  <span class="mono rev-check-label">THE CHECK THAT WORKS</span>
+                  <p id="revCheck"></p>
+                </div>
+              </div>
+
+              <!-- Next / Review Navigation Row -->
+              <div class="q-nav-row" id="qNavRow">
+                <button class="btn-out" type="button" id="backToResultBtn" style="display: none;">&larr; Back to your result</button>
+                <button class="btn-white" type="button" id="nextBtn">Next &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP D: FINAL RESULTS & INTERACTIVE REVIEW (#stRes) -->
+        <section class="step-view" id="stRes" aria-labelledby="resHeadline">
+          <div class="res-wrap">
+            <div class="rtop">
+              <div>
+                <span class="mono eyebrow-mint">— YOUR RESULT</span>
+                <h2 id="resHeadline">You scored 0 out of 18</h2>
+              </div>
+              <button class="btn-out" type="button" id="retakeBtn">Take it again</button>
+            </div>
+
+            <!-- 3-Column Comparison Card (.gap) -->
+            <div class="gap">
+              <div class="gap-cell">
+                <div class="gap-val mint" id="gapScored">0</div>
+                <div class="mono gap-label">YOU SCORED</div>
+              </div>
+              <div class="gap-cell">
+                <div class="gap-val" id="gapPredicted">Skipped</div>
+                <div class="mono gap-label">YOU PREDICTED</div>
+              </div>
+              <div class="gap-cell">
+                <div class="gap-val" id="gapGuess">9</div>
+                <div class="mono gap-label">GUESSING SCORES</div>
+              </div>
+            </div>
+
+            <!-- Mint-Tinted Share / Class Challenge Card (.teamshare) -->
+            <div class="teamshare">
+              <div>
+                <span class="mono" style="color: var(--mint);">SEE HOW YOUR CLASS OR FAMILY SCORES</span>
+                <h3 id="shareHeading">Most people land near 9. Would your friends or family do better?</h3>
+                <p>Share this quiz with classmates, parents, or anyone who answers phone calls and WhatsApp voice notes.</p>
+              </div>
+              <div class="share-actions">
+                <button class="btn-mint" type="button" id="copyInviteBtn" style="width: 100%;">
+                  Copy quiz invite &amp; score
+                </button>
+                <div class="share-row">
+                  <button class="btn-out" type="button" id="shareWhatsappBtn">WhatsApp</button>
+                  <button class="btn-out" type="button" id="copyLinkBtn">Copy link</button>
+                  <button class="btn-out" type="button" id="printScoreBtn">Print</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2-Column Results Body (.rgrid) -->
+            <div class="rgrid">
+              <!-- Left: Breakdown by Media Type + Clickable Review List -->
+              <div class="rpanel">
+                <span class="mono eyebrow-mint" style="margin-bottom: 14px;">— BREAKDOWN BY ROUND</span>
+                <div class="rbars" id="roundBars"></div>
+
+                <details class="rvw" open>
+                  <summary>Review your answers</summary>
+                  <p class="rvw-sub">Tap any answer to see it again.</p>
+                  <ol class="rvl" id="reviewList"></ol>
+                </details>
+              </div>
+
+              <!-- Right: Calibration Diagnosis + Emergency Rule -->
+              <div class="rpanel">
+                <span class="mono eyebrow-mint">— WHAT YOUR SCORE MEANS</span>
+                <p class="gap-diagnosis" id="gapDiagnosis"></p>
+
+                <div class="rule-callout-dark">
+                  <span class="mono" style="color: var(--red);">MEMORIZE THIS RULE</span>
+                  <strong>Urgent money + familiar voice = hang up and call back.</strong>
+                </div>
+
+                <span class="mono" style="color: var(--muted-dark); display: block; margin-bottom: 8px;">IF A SCAM CALL HAPPENS</span>
+                <ol class="mini-steps">
+                  <li>Stop—send zero money, OTPs, CNIC details, or bank PINs.</li>
+                  <li>Verify on a second channel (call their saved number or family group).</li>
+                  <li>Save proof right away (screenshots, call logs, numbers, voice notes).</li>
+                  <li>Call your bank or mobile wallet helpline immediately if anything was shared.</li>
+                  <li>Warn contacts and report to your official cybercrime authority.</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Bottom 2 Action Cards (.cards) -->
+            <div class="cards">
+              <a class="action-card" id="guideActionCard" href="guide.html">
+                <div>
+                  <span class="mono" style="color: var(--mint);">PRINTABLE HANDOUT</span>
+                  <h4>Open the 1-Page Awareness Guide &rarr;</h4>
+                  <p>Print or save our single-page A4 sheet designed for students, elderly parents, and offline use.</p>
+                </div>
+              </a>
+
+              <button class="action-card" type="button" id="swapMediaInfoBtn">
+                <div>
+                  <span class="mono" style="color: var(--mint);">FOR PRESENTERS</span>
+                  <h4>How to drop in your own audio &amp; video &rarr;</h4>
+                  <p>Add consented teammate clips into <code>media/</code> and update <code>quiz-data.js</code> in minutes.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN LIGHTBOX FALLBACK -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full screen media preview">
+    <button class="lightbox-close" type="button" id="lightboxCloseBtn">&times; Close full screen</button>
+    <div class="lightbox-content" id="lightboxContent"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       DATA & QUIZ ENGINE
+       ======================================================================== -->
+  <script src="quiz-data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const CFG = window.QUIZ_CONFIG;
+      const ROUNDS = CFG.rounds;
+      const ITEMS = CFG.items;
+      const TOTAL = ITEMS.length;
+      const GUESS_AVG = Math.round(TOTAL / 2);
+
+      // Update landing counters dynamically
+      const statTotalEl = document.getElementById("statTotalItems");
+      if (statTotalEl) statTotalEl.textContent = TOTAL + " Items";
+      document.querySelectorAll(".js-total-count").forEach((el) => {
+        el.textContent = String(TOTAL);
+      });
+      const predTotalEl = document.getElementById("predTotalText");
+      if (predTotalEl) predTotalEl.textContent = String(TOTAL);
+      const guideCard = document.getElementById("guideActionCard");
+      if (guideCard && CFG.onePagerHref) guideCard.href = CFG.onePagerHref;
+
+      // Build ordered round boundaries so progress bar groups cleanly (e.g. 6 + 6 + 6)
+      const roundFirstIdx = new Set();
+      let prevRound = null;
+      ITEMS.forEach((it, idx) => {
+        if (prevRound !== null && it.round !== prevRound) roundFirstIdx.add(idx);
+        prevRound = it.round;
+      });
+
+      function getRoundMeta(roundId) {
+        const i = ROUNDS.findIndex((r) => r.id === roundId);
+        return { meta: ROUNDS[i] || ROUNDS[0], roundNum: i + 1 };
+      }
+
+      // Build dynamic prediction ranges matching Diopter's 5-band pattern
+      function buildPredictionBands(total) {
+        if (total === 18) {
+          return [
+            { range: "16–18", min: 16, max: 18, label: "Almost all of them" },
+            { range: "13–15", min: 13, max: 15, label: "Most of them" },
+            { range: "10–12", min: 10, max: 12, label: "A bit better than guessing" },
+            { range: "7–9",   min: 7,  max: 9,  label: "About half, a coin flip" },
+            { range: "0–6",   min: 0,  max: 6,  label: "Fewer than half" }
+          ];
+        }
+        if (total === 16) {
+          return [
+            { range: "14–16", min: 14, max: 16, label: "Almost all of them" },
+            { range: "11–13", min: 11, max: 13, label: "Most of them" },
+            { range: "9–10",  min: 9,  max: 10, label: "A bit better than guessing" },
+            { range: "6–8",   min: 6,  max: 8,  label: "About half, a coin flip" },
+            { range: "0–5",   min: 0,  max: 5,  label: "Fewer than half" }
+          ];
+        }
+        const hi = Math.max(2, Math.round(total * 0.85));
+        const mdHi = Math.max(1, Math.round(total * 0.68));
+        const md = Math.max(1, Math.round(total * 0.52));
+        const lo = Math.max(1, Math.round(total * 0.35));
+        return [
+          { range: hi + "–" + total, min: hi, max: total, label: "Almost all of them" },
+          { range: mdHi + "–" + (hi - 1), min: mdHi, max: hi - 1, label: "Most of them" },
+          { range: md + "–" + (mdHi - 1), min: md, max: mdHi - 1, label: "A bit better than guessing" },
+          { range: lo + "–" + (md - 1), min: lo, max: md - 1, label: "About half, a coin flip" },
+          { range: "0–" + (lo - 1), min: 0, max: lo - 1, label: "Fewer than half" }
+        ];
+      }
+
+      // Quiz state
+      const state = {
+        view: "closed", // pred | intro | question | results
+        currentIdx: 0,
+        prediction: null, // { range, min, max, label } or null
+        answers: new Array(TOTAL).fill(null), // "real" | "ai" | null
+        reviewMode: false,
+        activeCleanup: null // stops audio/animation on slide change
+      };
+
+      // DOM refs
+      const modal = document.getElementById("quizModal");
+      const topProgressWrap = document.getElementById("topProgressWrap");
+      const progressSegs = document.getElementById("progressSegs");
+      const progressCounter = document.getElementById("progressCounter");
+      const exitQuizBtn = document.getElementById("exitQuizBtn");
+
+      const stPred = document.getElementById("stPred");
+      const stIntro = document.getElementById("stIntro");
+      const stQ = document.getElementById("stQ");
+      const stRes = document.getElementById("stRes");
+
+      const predOptions = document.getElementById("predOptions");
+      const skipPredBtn = document.getElementById("skipPredBtn");
+      const introEyebrow = document.getElementById("introEyebrow");
+      const introBigNum = document.getElementById("introBigNum");
+      const introRoundTitle = document.getElementById("introRoundTitle");
+      const introRoundDesc = document.getElementById("introRoundDesc");
+      const startRoundBtn = document.getElementById("startRoundBtn");
+
+      const mbox = document.getElementById("mbox");
+      const qEyebrow = document.getElementById("qEyebrow");
+      const qCaption = document.getElementById("qCaption");
+      const qPrompt = document.getElementById("qPrompt");
+      const btnReal = document.getElementById("btnReal");
+      const btnAi = document.getElementById("btnAi");
+      const rbox = document.getElementById("rbox");
+      const revVerdict = document.getElementById("revVerdict");
+      const revExplain = document.getElementById("revExplain");
+      const revCheck = document.getElementById("revCheck");
+      const qNavRow = document.getElementById("qNavRow");
+      const nextBtn = document.getElementById("nextBtn");
+      const backToResultBtn = document.getElementById("backToResultBtn");
+
+      const resHeadline = document.getElementById("resHeadline");
+      const gapScored = document.getElementById("gapScored");
+      const gapPredicted = document.getElementById("gapPredicted");
+      const gapGuess = document.getElementById("gapGuess");
+      const shareHeading = document.getElementById("shareHeading");
+      const roundBars = document.getElementById("roundBars");
+      const reviewList = document.getElementById("reviewList");
+      const gapDiagnosis = document.getElementById("gapDiagnosis");
+
+      const lightbox = document.getElementById("lightbox");
+      const lightboxContent = document.getElementById("lightboxContent");
+      const lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
+      const toast = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function cleanupMedia() {
+        if (typeof state.activeCleanup === "function") {
+          try { state.activeCleanup(); } catch (_) {}
+        }
+        state.activeCleanup = null;
+      }
+
+      function showStep(stepEl, showTopBar) {
+        [stPred, stIntro, stQ, stRes].forEach((el) => el.classList.remove("active"));
+        stepEl.classList.add("active");
+        topProgressWrap.classList.toggle("hidden", !showTopBar);
+        modal.scrollTop = 0;
+      }
+
+      // Render 18-segment top progress bar
+      function renderProgress() {
+        progressSegs.innerHTML = "";
+        ITEMS.forEach((item, idx) => {
+          const seg = document.createElement("button");
+          seg.type = "button";
+          seg.className = "seg" + (roundFirstIdx.has(idx) ? " rs" : "");
+          const ans = state.answers[idx];
+          if (ans !== null) {
+            seg.classList.add(ans === item.answer ? "ok" : "no");
+          } else if (idx === state.currentIdx && state.view === "question") {
+            seg.classList.add("cur");
+          }
+          if (state.reviewMode) {
+            seg.classList.add("clickable");
+            seg.title = "Review item " + (idx + 1);
+            seg.addEventListener("click", () => {
+              state.currentIdx = idx;
+              renderQuestion();
+            });
+            if (idx === state.currentIdx) {
+              seg.style.outline = "2px solid #ffffff";
+              seg.style.outlineOffset = "2px";
+            }
+          } else {
+            seg.disabled = true;
+          }
+          progressSegs.appendChild(seg);
+        });
+
+        if (state.view === "intro") {
+          const { roundNum } = getRoundMeta(ITEMS[state.currentIdx].round);
+          progressCounter.textContent = "ROUND " + roundNum + " OF " + ROUNDS.length;
+        } else if (state.reviewMode) {
+          progressCounter.textContent = "REVIEWING " + (state.currentIdx + 1) + " OF " + TOTAL;
+        } else {
+          progressCounter.textContent = (state.currentIdx + 1) + " OF " + TOTAL;
+        }
+      }
+
+      /* ======================================================================
+         PROCEDURAL DEMO RENDERERS (Clean, Realistic Fallbacks Until Media Added)
+         ====================================================================== */
+      function drawSpecimenPhoto(canvas, item, idx, isHero) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const pal = item.demoPalette || ["#16263b", "#355c7d", "#6c5b7b"];
+
+        // Rich studio backdrop gradient
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, pal[0]);
+        bg.addColorStop(0.6, pal[1]);
+        bg.addColorStop(1, "#0b1320");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft bokeh circles in background
+        ctx.save();
+        for (let i = 0; i < 9; i++) {
+          const bx = ((i * 137 + idx * 73) % w);
+          const by = ((i * 89 + idx * 41) % h);
+          const br = 24 + ((i * 29 + idx * 17) % 58);
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.035)";
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Stylized portrait silhouette in center
+        const cx = w * 0.5;
+        const cy = h * 0.44;
+        const scale = Math.min(w, h) / 360;
+
+        // Shoulders
+        ctx.fillStyle = "rgba(10, 18, 30, 0.72)";
+        ctx.beginPath();
+        ctx.ellipse(cx, h * 0.96, 130 * scale, 95 * scale, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Neck
+        ctx.fillStyle = "rgba(220, 200, 182, 0.25)";
+        ctx.fillRect(cx - 24 * scale, cy + 50 * scale, 48 * scale, 45 * scale);
+
+        // Head oval
+        const faceGrad = ctx.createRadialGradient(cx - 18 * scale, cy - 16 * scale, 12 * scale, cx, cy, 86 * scale);
+        faceGrad.addColorStop(0, "rgba(244, 232, 220, 0.34)");
+        faceGrad.addColorStop(1, "rgba(244, 232, 220, 0.12)");
+        ctx.fillStyle = faceGrad;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 62 * scale, 78 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Subtle camera viewfinder corner ticks
+        ctx.strokeStyle = "rgba(255,255,255,0.25)";
+        ctx.lineWidth = 1.5;
+        const pad = 20;
+        const arm = 16;
+        [
+          [pad, pad, 1, 1],
+          [w - pad, pad, -1, 1],
+          [pad, h - pad, 1, -1],
+          [w - pad, h - pad, -1, -1]
+        ].forEach(([x, y, dx, dy]) => {
+          ctx.beginPath();
+          ctx.moveTo(x + dx * arm, y);
+          ctx.lineTo(x, y);
+          ctx.lineTo(x, y + dy * arm);
+          ctx.stroke();
+        });
+
+        // Clean specimen label pill
+        if (!isHero) {
+          ctx.fillStyle = "rgba(6, 12, 22, 0.72)";
+          ctx.beginPath();
+          ctx.roundRect(pad, h - 78, w - pad * 2, 56, 8);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.14)";
+          ctx.stroke();
+
+          ctx.fillStyle = "#52c78c";
+          ctx.font = "600 11px 'JetBrains Mono', monospace";
+          ctx.fillText("DEMO PREVIEW  ·  DROP YOUR PHOTO IN media/photo-0" + (idx + 1) + ".jpg", pad + 14, h - 55);
+
+          ctx.fillStyle = "rgba(235, 243, 252, 0.9)";
+          ctx.font = "400 13px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("Visual cue: " + (item.demoHint || item.caption), pad + 14, h - 34);
+        } else {
+          ctx.fillStyle = "rgba(6, 12, 22, 0.65)";
+          ctx.beginPath();
+          ctx.roundRect(pad, h - 44, 240, 26, 5);
+          ctx.fill();
+          ctx.fillStyle = "#52c78c";
+          ctx.font = "500 11px 'JetBrains Mono', monospace";
+          ctx.fillText("SPECIMEN 01 · CLICK TO TEST", pad + 10, h - 27);
+        }
+      }
+
+      // Draw hero sample card preview immediately
+      const heroCanvas = document.getElementById("heroSampleCanvas");
+      if (heroCanvas && ITEMS[0]) {
+        if (ITEMS[0].src) {
+          const img = document.createElement("img");
+          img.src = ITEMS[0].src;
+          img.alt = ITEMS[0].caption;
+          heroCanvas.replaceWith(img);
+        } else {
+          drawSpecimenPhoto(heroCanvas, ITEMS[0], 0, true);
+        }
+      }
+
+      function mountPhotoMedia(item, idx) {
+        mbox.classList.remove("is-audio");
+        const wrap = document.createElement("div");
+        wrap.className = "media-inner";
+
+        let visualEl;
+        if (item.src) {
+          visualEl = document.createElement("img");
+          visualEl.src = item.src;
+          visualEl.alt = item.caption;
+        } else {
+          visualEl = document.createElement("canvas");
+          visualEl.width = 760;
+          visualEl.height = 500;
+          drawSpecimenPhoto(visualEl, item, idx, false);
+        }
+        wrap.appendChild(visualEl);
+
+        const fsb = createFullscreenButton(() => openFullscreen(item, idx, "photo"));
+        wrap.appendChild(fsb);
+        mbox.innerHTML = "";
+        mbox.appendChild(wrap);
+      }
+
+      function mountVideoMedia(item, idx) {
+        mbox.classList.remove("is-audio");
+        const wrap = document.createElement("div");
+        wrap.className = "media-inner";
+
+        let playing = true;
+        let rafId = null;
+
+        const bar = document.createElement("div");
+        bar.className = "vbar";
+        const vbtn = document.createElement("button");
+        vbtn.type = "button";
+        vbtn.className = "vbtn";
+        vbtn.setAttribute("aria-label", "Pause video");
+        vbtn.innerHTML = pauseSvg();
+
+        const vtrack = document.createElement("div");
+        vtrack.className = "vtrack";
+        const vfill = document.createElement("i");
+        vtrack.appendChild(vfill);
+
+        const mutedTag = document.createElement("span");
+        mutedTag.className = "vmuted-tag";
+        mutedTag.textContent = "MUTED";
+
+        bar.appendChild(vbtn);
+        bar.appendChild(vtrack);
+        bar.appendChild(mutedTag);
+
+        if (item.src) {
+          const video = document.createElement("video");
+          video.src = item.src;
+          video.playsInline = true;
+          video.muted = true;
+          video.loop = true;
+          video.preload = "auto";
+          video.autoplay = true;
+          wrap.appendChild(video);
+
+          const syncBar = () => {
+            if (video.duration) {
+              vfill.style.width = ((video.currentTime / video.duration) * 100).toFixed(2) + "%";
+            }
+            rafId = requestAnimationFrame(syncBar);
+          };
+          rafId = requestAnimationFrame(syncBar);
+          video.play().catch(() => {
+            playing = false;
+            vbtn.innerHTML = playSvg();
+          });
+
+          vbtn.addEventListener("click", () => {
+            if (video.paused) {
+              video.play();
+              playing = true;
+              vbtn.innerHTML = pauseSvg();
+            } else {
+              video.pause();
+              playing = false;
+              vbtn.innerHTML = playSvg();
+            }
+          });
+
+          vtrack.addEventListener("click", (e) => {
+            const rect = vtrack.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            if (video.duration) video.currentTime = ratio * video.duration;
+          });
+
+          state.activeCleanup = () => {
+            cancelAnimationFrame(rafId);
+            video.pause();
+          };
+        } else {
+          // Animated Demo Video Canvas (6-second smooth loop with realistic facial motion cue)
+          const canvas = document.createElement("canvas");
+          canvas.width = 760;
+          canvas.height = 500;
+          wrap.appendChild(canvas);
+
+          const ctx = canvas.getContext("2d");
+          const dur = (item.duration || 6) * 1000;
+          let elapsed = 0;
+          let lastTs = performance.now();
+          const vNum = (idx % 6) + 1;
+
+          function renderFrame(now) {
+            const dt = now - lastTs;
+            lastTs = now;
+            if (playing) elapsed = (elapsed + dt) % dur;
+            const t = elapsed / dur; // 0..1
+            vfill.style.width = (t * 100).toFixed(2) + "%";
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const pal = item.demoPalette || ["#102a43", "#334e68", "#e12d39"];
+            const bg = ctx.createLinearGradient(0, 0, w, h);
+            bg.addColorStop(0, pal[0]);
+            bg.addColorStop(1, "#07111d");
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            // Subtle camera frame motion
+            const sway = Math.sin(t * Math.PI * 2) * (item.answer === "real" ? 12 : 3);
+            const nod = Math.cos(t * Math.PI * 4) * (item.answer === "real" ? 5 : 1.5);
+            const cx = w * 0.5 + sway;
+            const cy = h * 0.41 + nod;
+
+            // Shoulders
+            ctx.fillStyle = "rgba(8, 16, 28, 0.78)";
+            ctx.beginPath();
+            ctx.ellipse(w * 0.5 + sway * 0.4, h * 0.92, 165, 110, 0, Math.PI, Math.PI * 2);
+            ctx.fill();
+
+            // Head
+            ctx.fillStyle = "rgba(232, 224, 214, 0.2)";
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 74, 94, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = item.answer === "ai" && Math.sin(t * 28) > 0.65
+              ? "rgba(235, 111, 101, 0.45)"
+              : "rgba(255, 255, 255, 0.25)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Animated mouth oval synced to silent talking cadence
+            const mouthOpen = 4 + Math.abs(Math.sin(t * Math.PI * 16)) * 10;
+            ctx.fillStyle = "rgba(255,255,255,0.28)";
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 38, 18, mouthOpen, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Top-left timecode badge
+            const sec = (elapsed / 1000).toFixed(1);
+            ctx.fillStyle = "rgba(6,12,22,0.72)";
+            ctx.beginPath();
+            ctx.roundRect(16, 14, 152, 26, 5);
+            ctx.fill();
+            ctx.fillStyle = "#52c78c";
+            ctx.font = "600 11px 'JetBrains Mono', monospace";
+            ctx.fillText("CLIP 0" + vNum + "  ·  0:0" + sec + "s", 26, 31);
+
+            // Bottom demo instruction card above video bar
+            ctx.fillStyle = "rgba(6, 12, 22, 0.76)";
+            ctx.beginPath();
+            ctx.roundRect(20, h - 122, w - 40, 56, 8);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.14)";
+            ctx.stroke();
+            ctx.fillStyle = "#52c78c";
+            ctx.font = "600 11px 'JetBrains Mono', monospace";
+            ctx.fillText("DEMO LOOP  ·  ADD YOUR CLIP IN media/video-0" + vNum + ".mp4", 34, h - 100);
+            ctx.fillStyle = "rgba(235,243,252,0.9)";
+            ctx.font = "400 13px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("Visual cue: " + (item.demoHint || item.caption), 34, h - 79);
+
+            rafId = requestAnimationFrame(renderFrame);
+          }
+          rafId = requestAnimationFrame(renderFrame);
+
+          vbtn.addEventListener("click", () => {
+            playing = !playing;
+            lastTs = performance.now();
+            vbtn.innerHTML = playing ? pauseSvg() : playSvg();
+          });
+
+          vtrack.addEventListener("click", (e) => {
+            const rect = vtrack.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            elapsed = ratio * dur;
+          });
+
+          state.activeCleanup = () => cancelAnimationFrame(rafId);
+        }
+
+        const fsb = createFullscreenButton(() => openFullscreen(item, idx, "video"));
+        wrap.appendChild(fsb);
+        wrap.appendChild(bar);
+        mbox.innerHTML = "";
+        mbox.appendChild(wrap);
+      }
+
+      /* ---- ROUND 3: CUSTOM WAVEFORM AUDIO PLAYER (.aud) ---- */
+      function generateWaveformBars(seedStr, count) {
+        let h = 2166136261;
+        for (let i = 0; i < seedStr.length; i++) {
+          h ^= seedStr.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        const bars = [];
+        for (let i = 0; i < count; i++) {
+          h ^= i * 2654435761;
+          h = Math.imul(h, 16777619);
+          const n = ((h >>> 0) % 1000) / 1000;
+          // Speech-like envelope with natural pauses
+          const env = Math.sin((i / count) * Math.PI) * (0.45 + 0.55 * Math.abs(Math.sin(i * 0.42)));
+          bars.push(Math.max(0.12, Math.min(1, env * (0.45 + n * 0.7))));
+        }
+        return bars;
+      }
+
+      function fmtTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ":" + (r < 10 ? "0" : "") + r;
+      }
+
+      function mountAudioMedia(item, idx) {
+        mbox.classList.add("is-audio");
+        mbox.innerHTML = "";
+
+        const player = document.createElement("div");
+        player.className = "aud-player";
+
+        const abtn = document.createElement("button");
+        abtn.type = "button";
+        abtn.className = "abtn";
+        abtn.setAttribute("aria-label", "Play audio clip");
+        abtn.innerHTML = playSvg();
+
+        const waveCol = document.createElement("div");
+        waveCol.className = "awave-col";
+
+        const canvas = document.createElement("canvas");
+        canvas.className = "awave-canvas";
+        canvas.width = 560;
+        canvas.height = 120;
+        canvas.setAttribute("aria-label", "Waveform. Click to seek.");
+
+        const timeRow = document.createElement("div");
+        timeRow.className = "atime mono";
+        const curTimeEl = document.createElement("span");
+        curTimeEl.textContent = "0:00";
+        const durTimeEl = document.createElement("span");
+        const fallbackDur = item.duration || 6;
+        durTimeEl.textContent = fmtTime(fallbackDur);
+        timeRow.appendChild(curTimeEl);
+        timeRow.appendChild(durTimeEl);
+
+        waveCol.appendChild(canvas);
+        waveCol.appendChild(timeRow);
+        player.appendChild(abtn);
+        player.appendChild(waveCol);
+        mbox.appendChild(player);
+
+        // If running in demo mode (no src yet), show the ready-to-record script below waveform
+        if (!item.src) {
+          const aNum = (idx % 6) + 1;
+          const scriptBox = document.createElement("div");
+          scriptBox.className = "aud-script";
+          scriptBox.innerHTML =
+            '<span class="mono aud-script-label">DEMO AUDIO · DROP YOUR RECORDING IN media/voice-0' + aNum + '.mp3</span>' +
+            "<div>" + (item.script || item.caption) + "</div>";
+          mbox.appendChild(scriptBox);
+        }
+
+        const bars = generateWaveformBars(item.id + item.caption, 58);
+
+        function drawWave(progress) {
+          const ctx = canvas.getContext("2d");
+          const w = canvas.width;
+          const h = canvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const gap = 4;
+          const barW = (w - gap * (bars.length - 1)) / bars.length;
+          const playedIdx = Math.floor(progress * bars.length);
+
+          bars.forEach((amp, i) => {
+            const bh = Math.max(10, amp * (h - 14));
+            const x = i * (barW + gap);
+            const y = (h - bh) / 2;
+            ctx.fillStyle = i <= playedIdx && progress > 0
+              ? "#52c78c"
+              : "rgba(255, 255, 255, 0.28)";
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, bh, 3);
+            ctx.fill();
+          });
+        }
+
+        drawWave(0);
+
+        if (item.src) {
+          // Real HTML5 Audio File Playback
+          const audio = new Audio(item.src);
+          audio.preload = "metadata";
+          let rafId = null;
+
+          audio.addEventListener("loadedmetadata", () => {
+            if (isFinite(audio.duration)) durTimeEl.textContent = fmtTime(audio.duration);
+          });
+
+          const tick = () => {
+            const d = audio.duration || fallbackDur;
+            const p = Math.min(1, audio.currentTime / d);
+            curTimeEl.textContent = fmtTime(audio.currentTime);
+            drawWave(p);
+            if (!audio.paused && !audio.ended) {
+              rafId = requestAnimationFrame(tick);
+            }
+          };
+
+          audio.addEventListener("ended", () => {
+            abtn.classList.remove("playing");
+            abtn.innerHTML = playSvg();
+            drawWave(1);
+          });
+
+          abtn.addEventListener("click", () => {
+            if (audio.paused) {
+              if (audio.ended) audio.currentTime = 0;
+              audio.play().then(() => {
+                abtn.classList.add("playing");
+                abtn.innerHTML = pauseSvg();
+                rafId = requestAnimationFrame(tick);
+              }).catch(() => showToast("Tap again to allow audio playback."));
+            } else {
+              audio.pause();
+              abtn.classList.remove("playing");
+              abtn.innerHTML = playSvg();
+              cancelAnimationFrame(rafId);
+            }
+          });
+
+          canvas.addEventListener("click", (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const d = audio.duration || fallbackDur;
+            audio.currentTime = ratio * d;
+            curTimeEl.textContent = fmtTime(audio.currentTime);
+            drawWave(ratio);
+          });
+
+          state.activeCleanup = () => {
+            cancelAnimationFrame(rafId);
+            audio.pause();
+          };
+        } else {
+          // Soft Web Audio Speech-Cadence Demo Player (playable + seekable out of the box)
+          let playing = false;
+          let elapsed = 0;
+          let lastTs = 0;
+          let rafId = null;
+          let audioCtx = null;
+          let osc = null;
+          let gain = null;
+
+          function stopSynth() {
+            if (osc) { try { osc.stop(); } catch (_) {} osc = null; }
+            if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
+          }
+
+          function startSynth() {
+            try {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AC();
+              osc = audioCtx.createOscillator();
+              const filter = audioCtx.createBiquadFilter();
+              gain = audioCtx.createGain();
+              osc.type = "triangle";
+              osc.frequency.value = item.answer === "ai" ? 168 : 145;
+              filter.type = "bandpass";
+              filter.frequency.value = 520;
+              filter.Q.value = 1.6;
+              gain.gain.value = 0.0001;
+              osc.connect(filter);
+              filter.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start();
+            } catch (_) {}
+          }
+
+          function tickDemo(now) {
+            if (!playing) return;
+            const dt = (now - lastTs) / 1000;
+            lastTs = now;
+            elapsed += dt;
+            if (elapsed >= fallbackDur) {
+              elapsed = fallbackDur;
+              playing = false;
+              stopSynth();
+              abtn.classList.remove("playing");
+              abtn.innerHTML = playSvg();
+              curTimeEl.textContent = fmtTime(fallbackDur);
+              drawWave(1);
+              return;
+            }
+            const p = elapsed / fallbackDur;
+            curTimeEl.textContent = fmtTime(elapsed);
+            drawWave(p);
+
+            // Modulate gentle voice-band cadence according to waveform bar amplitude
+            if (audioCtx && gain && osc) {
+              const barIdx = Math.min(bars.length - 1, Math.floor(p * bars.length));
+              const amp = bars[barIdx];
+              const baseF = item.answer === "ai" ? 166 : 142;
+              const pitchVar = item.answer === "ai" ? Math.sin(elapsed * 3) * 6 : Math.sin(elapsed * 5.2) * 22;
+              osc.frequency.setTargetAtTime(baseF + pitchVar, audioCtx.currentTime, 0.04);
+              gain.gain.setTargetAtTime(amp * 0.045, audioCtx.currentTime, 0.03);
+            }
+            rafId = requestAnimationFrame(tickDemo);
+          }
+
+          abtn.addEventListener("click", () => {
+            if (playing) {
+              playing = false;
+              stopSynth();
+              cancelAnimationFrame(rafId);
+              abtn.classList.remove("playing");
+              abtn.innerHTML = playSvg();
+            } else {
+              if (elapsed >= fallbackDur) elapsed = 0;
+              playing = true;
+              lastTs = performance.now();
+              startSynth();
+              abtn.classList.add("playing");
+              abtn.innerHTML = pauseSvg();
+              rafId = requestAnimationFrame(tickDemo);
+            }
+          });
+
+          canvas.addEventListener("click", (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            elapsed = ratio * fallbackDur;
+            curTimeEl.textContent = fmtTime(elapsed);
+            drawWave(ratio);
+          });
+
+          state.activeCleanup = () => {
+            playing = false;
+            cancelAnimationFrame(rafId);
+            stopSynth();
+          };
+        }
+      }
+
+      /* ======================================================================
+         FULLSCREEN LIGHTBOX
+         ====================================================================== */
+      function createFullscreenButton(onClick) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fsb";
+        btn.title = "View full screen";
+        btn.setAttribute("aria-label", "View full screen");
+        btn.innerHTML =
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>' +
+          "</svg>";
+        btn.addEventListener("click", onClick);
+        return btn;
+      }
+
+      function openFullscreen(item, idx, type) {
+        lightboxContent.innerHTML = "";
+        if (item.src && type === "photo") {
+          const img = document.createElement("img");
+          img.src = item.src;
+          img.alt = item.caption;
+          img.style.maxWidth = "90vw";
+          img.style.maxHeight = "85vh";
+          img.style.display = "block";
+          lightboxContent.appendChild(img);
+        } else if (item.src && type === "video") {
+          const vid = document.createElement("video");
+          vid.src = item.src;
+          vid.muted = true;
+          vid.loop = true;
+          vid.autoplay = true;
+          vid.playsInline = true;
+          vid.controls = true;
+          vid.style.maxWidth = "90vw";
+          vid.style.maxHeight = "85vh";
+          vid.style.display = "block";
+          lightboxContent.appendChild(vid);
+        } else {
+          const c = document.createElement("canvas");
+          c.width = 960;
+          c.height = 620;
+          c.style.maxWidth = "90vw";
+          c.style.maxHeight = "85vh";
+          c.style.display = "block";
+          drawSpecimenPhoto(c, item, idx, false);
+          lightboxContent.appendChild(c);
+        }
+        lightbox.classList.add("open");
+      }
+
+      lightboxCloseBtn.addEventListener("click", () => {
+        lightbox.classList.remove("open");
+        lightboxContent.innerHTML = "";
+      });
+
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) {
+          lightbox.classList.remove("open");
+          lightboxContent.innerHTML = "";
+        }
+      });
+
+      function playSvg() {
+        return '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+      }
+      function pauseSvg() {
+        return '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+      }
+
+      /* ======================================================================
+         QUIZ FLOW CONTROLLERS
+         ====================================================================== */
+      function openQuiz() {
+        cleanupMedia();
+        state.currentIdx = 0;
+        state.prediction = null;
+        state.answers = new Array(TOTAL).fill(null);
+        state.reviewMode = false;
+        state.view = "pred";
+
+        renderPredictionStep();
+        modal.classList.add("open");
+        document.body.classList.add("modal-open");
+      }
+
+      function closeQuiz() {
+        cleanupMedia();
+        modal.classList.remove("open");
+        document.body.classList.remove("modal-open");
+        state.view = "closed";
+      }
+
+      function renderPredictionStep() {
+        state.view = "pred";
+        predOptions.innerHTML = "";
+        buildPredictionBands(TOTAL).forEach((band) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "popt";
+          btn.innerHTML =
+            '<span class="popt-range">' + band.range + "</span>" +
+            "<span>" + band.label + "</span>";
+          btn.addEventListener("click", () => {
+            state.prediction = band;
+            showRoundIntro(0);
+          });
+          predOptions.appendChild(btn);
+        });
+        showStep(stPred, false);
+      }
+
+      function showRoundIntro(itemIdx) {
+        cleanupMedia();
+        state.currentIdx = itemIdx;
+        state.view = "intro";
+        const item = ITEMS[itemIdx];
+        const { meta, roundNum } = getRoundMeta(item.round);
+
+        introEyebrow.textContent = "— ROUND " + roundNum + " OF " + ROUNDS.length;
+        introBigNum.textContent = meta.number;
+        introRoundTitle.textContent = meta.label;
+        introRoundDesc.textContent = meta.intro;
+        startRoundBtn.innerHTML = "Start round " + roundNum + " &rarr;";
+
+        renderProgress();
+        showStep(stIntro, true);
+      }
+
+      function renderQuestion() {
+        cleanupMedia();
+        state.view = "question";
+        const idx = state.currentIdx;
+        const item = ITEMS[idx];
+        const { meta, roundNum } = getRoundMeta(item.round);
+
+        qEyebrow.textContent = "— " + meta.singular.toUpperCase() + " · ROUND " + roundNum + " OF " + ROUNDS.length;
+        qCaption.textContent = item.caption;
+        qPrompt.textContent = meta.prompt;
+
+        // Mount round-appropriate media widget
+        if (item.round === "photo") mountPhotoMedia(item, idx);
+        else if (item.round === "video") mountVideoMedia(item, idx);
+        else mountAudioMedia(item, idx);
+
+        // Reset answer buttons & feedback
+        [btnReal, btnAi].forEach((b) => {
+          b.disabled = false;
+          b.className = "opt-btn";
+        });
+        rbox.classList.remove("show");
+        qNavRow.classList.remove("show");
+        backToResultBtn.style.display = state.reviewMode ? "inline-flex" : "none";
+
+        // If already answered (or in review mode), apply reveal state immediately
+        if (state.answers[idx] !== null) {
+          applyFeedbackState(idx);
+        }
+
+        renderProgress();
+        showStep(stQ, true);
+      }
+
+      function handleAnswer(choice) {
+        const idx = state.currentIdx;
+        if (state.answers[idx] !== null) return;
+        state.answers[idx] = choice;
+        applyFeedbackState(idx);
+        renderProgress();
+      }
+
+      function applyFeedbackState(idx) {
+        const item = ITEMS[idx];
+        const choice = state.answers[idx];
+        const correct = choice === item.answer;
+
+        btnReal.disabled = true;
+        btnAi.disabled = true;
+
+        const chosenBtn = choice === "real" ? btnReal : btnAi;
+        const otherBtn = choice === "real" ? btnAi : btnReal;
+        const truthBtn = item.answer === "real" ? btnReal : btnAi;
+
+        if (correct) {
+          chosenBtn.classList.add("ok");
+          otherBtn.classList.add("dim");
+        } else {
+          chosenBtn.classList.add("no");
+          truthBtn.classList.add("truth");
+        }
+
+        const mediaNoun =
+          item.round === "photo" ? "photograph" :
+          item.round === "video" ? "footage" : "recording";
+
+        const truthPhrase =
+          item.answer === "real"
+            ? (item.round === "video" ? "real footage" : "a real " + mediaNoun)
+            : "AI-generated";
+
+        revVerdict.className = "rev-verdict " + (correct ? "g" : "b");
+        revVerdict.textContent = correct
+          ? "Right call. This was " + truthPhrase + "."
+          : "Not this time. This was " + truthPhrase + ".";
+
+        revExplain.textContent = item.explain;
+        revCheck.textContent = item.check;
+        rbox.classList.add("show");
+
+        if (state.reviewMode) {
+          backToResultBtn.style.display = "inline-flex";
+          nextBtn.style.display = idx < TOTAL - 1 ? "inline-flex" : "none";
+          nextBtn.innerHTML = "Next item &rarr;";
+        } else {
+          backToResultBtn.style.display = "none";
+          nextBtn.style.display = "inline-flex";
+          nextBtn.innerHTML = idx === TOTAL - 1 ? "See your result &rarr;" : "Next &rarr;";
+        }
+        qNavRow.classList.add("show");
+      }
+
+      function advanceQuestion() {
+        const nextIdx = state.currentIdx + 1;
+        if (nextIdx >= TOTAL) {
+          renderResults();
+          return;
+        }
+        if (!state.reviewMode && roundFirstIdx.has(nextIdx)) {
+          showRoundIntro(nextIdx);
+        } else {
+          state.currentIdx = nextIdx;
+          renderQuestion();
+        }
+      }
+
+      function computeScores() {
+        let totalCorrect = 0;
+        const perRound = {};
+        ROUNDS.forEach((r) => (perRound[r.id] = { label: r.label, correct: 0, total: 0 }));
+
+        ITEMS.forEach((item, idx) => {
+          perRound[item.round].total += 1;
+          if (state.answers[idx] === item.answer) {
+            totalCorrect += 1;
+            perRound[item.round].correct += 1;
+          }
+        });
+        return { totalCorrect, perRound };
+      }
+
+      function buildDiagnosisText(score) {
+        const pred = state.prediction;
+        if (!pred) {
+          if (score >= Math.ceil(TOTAL * 0.78)) {
+            return "You scored " + score + " out of " + TOTAL + "—strong instincts today, yet even sharp judges miss convincing fakes on rushed phone calls. Rely on a callback check, not just your eyes and ears.";
+          }
+          if (score > GUESS_AVG) {
+            return "You scored " + score + " out of " + TOTAL + ", just ahead of a " + GUESS_AVG + "-out-of-" + TOTAL + " coin flip. That narrow margin is why scammers rush people into fast transfers before they can double-check.";
+          }
+          return "You scored " + score + " out of " + TOTAL + " (random guessing averages " + GUESS_AVG + "). That is completely normal—modern AI voices and deepfakes are built to pass a quick glance or phone listen.";
+        }
+        if (score < pred.min) {
+          return "You expected more from your eyes and ears than they delivered. You predicted " + pred.range + " and scored " + score + " out of " + TOTAL + ". Scammers count on that confidence gap—slow down and verify on a saved number instead.";
+        }
+        if (score > pred.max) {
+          return "You beat your own prediction: you guessed " + pred.range + " and scored " + score + " out of " + TOTAL + ". Even so, one missed phone call is all an attacker needs—always pair sharp judgment with a quick callback.";
+        }
+        return "You read your own accuracy well—you predicted " + pred.range + " and scored " + score + " out of " + TOTAL + ". Knowing you cannot catch every fake by instinct alone is the smartest defense.";
+      }
+
+      function renderResults() {
+        cleanupMedia();
+        state.view = "results";
+        state.reviewMode = false;
+
+        const { totalCorrect, perRound } = computeScores();
+        resHeadline.textContent = "You scored " + totalCorrect + " out of " + TOTAL;
+        gapScored.textContent = String(totalCorrect);
+        gapPredicted.textContent = state.prediction ? state.prediction.range : "Skipped";
+        gapGuess.textContent = String(GUESS_AVG);
+        shareHeading.textContent =
+          "Most people land near " + GUESS_AVG + ". Would your friends or family do better?";
+        gapDiagnosis.textContent = buildDiagnosisText(totalCorrect);
+
+        // Render media-type breakdown bars
+        roundBars.innerHTML = "";
+        ROUNDS.forEach((r) => {
+          const stat = perRound[r.id];
+          if (!stat || stat.total === 0) return;
+          const pct = Math.round((stat.correct / stat.total) * 100);
+          const row = document.createElement("div");
+          row.className = "rbar-row";
+          row.innerHTML =
+            "<span>" + stat.label + "</span>" +
+            '<div class="rbar-track"><div class="rbar-fill" style="width:' + pct + '%"></div></div>' +
+            '<span class="rbar-score">' + stat.correct + " / " + stat.total + "</span>";
+          roundBars.appendChild(row);
+        });
+
+        // Render clickable 18-item per-question review list
+        reviewList.innerHTML = "";
+        ITEMS.forEach((item, idx) => {
+          const ok = state.answers[idx] === item.answer;
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.innerHTML =
+            '<span class="rv-mark ' + (ok ? "ok" : "no") + '">' + (ok ? "&#10003;" : "&#10007;") + "</span>" +
+            '<span class="rv-cap">' + (idx + 1) + ". " + item.caption + "</span>" +
+            '<span class="mono rv-ans">' + (item.answer === "real" ? "REAL" : "AI-MADE") + "</span>";
+          btn.addEventListener("click", () => {
+            state.reviewMode = true;
+            state.currentIdx = idx;
+            renderQuestion();
+          });
+          li.appendChild(btn);
+          reviewList.appendChild(li);
+        });
+
+        showStep(stRes, false);
+      }
+
+      /* ======================================================================
+         EVENT LISTENERS & KEYBOARD SHORTCUTS
+         ====================================================================== */
+      document.querySelectorAll("[data-open-quiz]").forEach((el) => {
+        el.addEventListener("click", openQuiz);
+      });
+
+      exitQuizBtn.addEventListener("click", closeQuiz);
+      skipPredBtn.addEventListener("click", () => {
+        state.prediction = null;
+        showRoundIntro(0);
+      });
+      startRoundBtn.addEventListener("click", () => renderQuestion());
+      btnReal.addEventListener("click", () => handleAnswer("real"));
+      btnAi.addEventListener("click", () => handleAnswer("ai"));
+      nextBtn.addEventListener("click", advanceQuestion);
+      backToResultBtn.addEventListener("click", renderResults);
+      document.getElementById("retakeBtn").addEventListener("click", openQuiz);
+
+      // Share actions
+      function getShareMessage() {
+        const { totalCorrect } = computeScores();
+        const url = window.location.href.startsWith("http") ? " " + window.location.href : "";
+        return (
+          "I scored " + totalCorrect + "/" + TOTAL +
+          " on the CS-117 Deepfake & AI Voice Cloning Test. Can you tell real calls and videos from AI fakes?" + url
+        );
+      }
+
+      function copyText(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => showToast(okMsg));
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast(okMsg);
+        }
+      }
+
+      document.getElementById("copyInviteBtn").addEventListener("click", () => {
+        copyText(getShareMessage(), "Quiz invite & score copied!");
+      });
+
+      document.getElementById("copyLinkBtn").addEventListener("click", () => {
+        copyText(window.location.href, "Quiz link copied!");
+      });
+
+      document.getElementById("shareWhatsappBtn").addEventListener("click", () => {
+        const url = "https://wa.me/?text=" + encodeURIComponent(getShareMessage());
+        window.open(url, "_blank", "noopener");
+      });
+
+      document.getElementById("printScoreBtn").addEventListener("click", () => window.print());
+
+      document.getElementById("swapMediaInfoBtn").addEventListener("click", () => {
+        showToast("Put .jpg/.mp4/.mp3 files in media/ and update src in quiz-data.js");
+      });
+
+      // Keyboard navigation inside modal
+      document.addEventListener("keydown", (e) => {
+        if (lightbox.classList.contains("open")) {
+          if (e.key === "Escape") {
+            lightbox.classList.remove("open");
+            lightboxContent.innerHTML = "";
+          }
+          return;
+        }
+        if (state.view === "closed") return;
+        if (e.key === "Escape") {
+          closeQuiz();
+        } else if (state.view === "intro" && e.key === "Enter") {
+          renderQuestion();
+        } else if (state.view === "question") {
+          const answered = state.answers[state.currentIdx] !== null;
+          if (!answered && (e.key === "1" || e.key.toLowerCase() === "r")) handleAnswer("real");
+          else if (!answered && (e.key === "2" || e.key.toLowerCase() === "a")) handleAnswer("ai");
+          else if (answered && (e.key === "Enter" || e.key === "ArrowRight")) advanceQuestion();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
