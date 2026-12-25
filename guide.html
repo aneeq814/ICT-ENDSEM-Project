@@ -381,17 +381,24 @@
       text-align: center;
     }
 
-    .placeholder-box {
+    .portal-box {
       display: block;
-      margin-top: 1mm;
-      font-size: 9.2pt;
-      line-height: 1.25;
-      font-style: italic;
+      margin-top: 1.1mm;
+      font-size: 9.6pt;
+      line-height: 1.28;
+      font-weight: 700;
       color: var(--navy);
       background: var(--navy-soft);
-      padding: 1mm 1.8mm;
+      padding: 1.2mm 2mm;
       border-radius: 3px;
-      border: 1px dashed var(--navy-mid);
+      border: 1px solid var(--navy-border);
+      text-decoration: none;
+    }
+
+    .portal-box span {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9.2pt;
+      color: var(--red);
     }
 
     /* Compact Footer */
@@ -697,7 +704,7 @@
           <li>If you sent money or shared a code, call your bank or wallet helpline at once to freeze transfers and change passwords.</li>
           <li>
             Warn your contacts and report the scam to the official cybercrime authority:
-            <span class="placeholder-box">[Insert verified official cybercrime helpline/portal URL, e.g., NCCIA/FIA Cyber Crime Wing]</span>
+            <a class="portal-box" href="https://complaint.nccia.gov.pk/" target="_blank" rel="noopener">NCCIA Portal: <span>https://complaint.nccia.gov.pk/</span></a>
           </li>
         </ol>
       </section>
@@ -726,7 +733,7 @@
       <div class="references">
         <strong>References:</strong>
         [1] BBC News (2026), "See if you can spot an AI deepfake with our test," bbc.com/news/articles/c9d2wgvg55jo &middot;
-        [2] [National cybercrime advisory]
+        [2] NCCIA Cyber Crime Complaint Portal, complaint.nccia.gov.pk
       </div>
     </footer>
   </main>
