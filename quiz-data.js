@@ -16,7 +16,7 @@
 window.QUIZ_CONFIG = {
   courseLabel: "NUST SEECS · CS-117",
   siteTitle: "Deepfake Test: Real or AI Quiz",
-  onePagerHref: "guide.html",
+  onePagerHref: "Deepfakes_AI_Voice_Cloning_Guide.pdf",
 
   rounds: [
     {
